@@ -24,7 +24,8 @@ self.addEventListener('activate', function (event) {
           if (name !== CACHE_VERSION) {
             return caches.delete(name);
           }
-        }n      );
+        })
+      );
     })
   );
 });
