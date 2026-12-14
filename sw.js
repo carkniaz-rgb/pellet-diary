@@ -1,4 +1,4 @@
-var CACHE_VERSION = 'pellet-diary-v1';
+var CACHE_VERSION = 'pellet-diary-v2';
 
 var FILES = [
   'index.html',
@@ -24,8 +24,7 @@ self.addEventListener('activate', function (event) {
           if (name !== CACHE_VERSION) {
             return caches.delete(name);
           }
-        })
-      );
+        }n      );
     })
   );
 });

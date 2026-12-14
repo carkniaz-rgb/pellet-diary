@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Дневник расхода пеллет</title>
-  <!-- PWA: ссылка на манифест, цвет темы, иконки вкладки -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#8b5a2b">
+  <meta name="theme-color" content="#1a1512">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -18,56 +21,152 @@
       margin: 0;
       font-family: Arial, sans-serif;
       font-size: 16px;
-      background: #f4f1ec;
-      color: #333;
+      background: #1a1512;
+      color: #f0e6d2;
+      overflow-x: hidden;
     }
 
     .container {
+      position: relative;
       max-width: 480px;
       margin: 0 auto;
       padding: 16px;
     }
 
+    .gear {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      color: rgba(201, 162, 39, 0.22);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gear-tl {
+      top: -28px;
+      left: -28px;
+    }
+
+    .gear-br {
+      bottom: -34px;
+      right: -30px;
+      transform: rotate(23deg);
+    }
+
+    .gear-mid {
+      top: 120px;
+      right: -46px;
+      width: 80px;
+      height: 80px;
+      transform: rotate(-15deg);
+    }
+
+    .container > *:not(.gear):not(svg) {
+      position: relative;
+      z-index: 1;
+    }
+
     h1 {
-      font-size: 22px;
+      font-size: 24px;
       text-align: center;
-      margin: 16px 0 24px;
+      color: #c9a227;
+      margin: 20px 0 26px;
+      letter-spacing: 1px;
     }
 
     .form {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      background: #241d17;
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .form::before,
+    .form::after,
+    .total::before,
+    .total::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c9a227;
+      opacity: 0.55;
+    }
+
+    .form::before {
+      top: 8px;
+      left: 8px;
+    }
+
+    .form::after {
+      top: 8px;
+      right: 8px;
     }
 
     label {
-      font-size: 14px;
-      color: #666;
+      font-size: 16px;
+      color: #d8c9a6;
     }
 
     input {
       width: 100%;
       padding: 14px;
       font-size: 16px;
-      border: 1px solid #ccc;
+      border: 1px solid rgba(201, 162, 39, 0.45);
       border-radius: 8px;
-      background: #fff;
+      background: #1a1512;
+      color: #f0e6d2;
+      min-height: 44px;
     }
 
     button {
       width: 100%;
-      padding: 14px;
-      font-size: 18px;
-      border: none;
+      min-height: 44px;
+      padding: 12px 14px;
+      font-size: 16px;
       border-radius: 8px;
-      background: #8b5a2b;
-      color: #fff;
       cursor: pointer;
-      margin-top: 4px;
     }
 
-    button:active {
-      background: #6f471f;
+    button.add {
+      border: none;
+      background: #c9a227;
+      color: #1a1512;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    button.add:active {
+      background: #e0bb3f;
+    }
+
+    button.delete {
+      width: auto;
+      background: transparent;
+      border: 1px solid rgba(201, 162, 39, 0.55);
+      color: #c9a227;
+      flex-shrink: 0;
+    }
+
+    button.delete:active {
+      background: rgba(201, 162, 39, 0.2);
+    }
+
+    button.share {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #c9a227;
+      color: #c9a227;
+      margin-top: 16px;
+    }
+
+    button.share:active {
+      background: rgba(201, 162, 39, 0.2);
     }
 
     ul {
@@ -77,26 +176,95 @@
     }
 
     li {
-      background: #fff;
-      border: 1px solid #e0d9cf;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #241d17;
+      border: 1px solid rgba(201, 162, 39, 0.25);
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 8px 10px;
       margin-bottom: 8px;
     }
 
+    .record-text {
+      flex: 1;
+      min-width: 0;
+    }
+
     .total {
+      position: relative;
       margin-top: 16px;
       padding: 14px;
       font-size: 18px;
       font-weight: bold;
       text-align: center;
-      background: #e8dfd2;
-      border-radius: 8px;
+      color: #c9a227;
+      background: #241d17;
+      border: 1px solid rgba(201, 162, 39, 0.45);
+      border-radius: 12px;
+    }
+
+    .total::before {
+      top: 8px;
+      left: 8px;
+    }
+
+    .total::after {
+      top: 8px;
+      right: 8px;
+    }
+
+    .stats {
+      margin-top: 12px;
+      padding: 6px 16px;
+      background: #241d17;
+      border: 1px solid rgba(201, 162, 39, 0.25);
+      border-radius: 12px;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 16px;
+    }
+
+    .stat + .stat {
+      border-top: 1px dashed rgba(201, 162, 39, 0.25);
+    }
+
+    .stat span:last-child {
+      color: #c9a227;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="gear-shape">
+        <g fill="currentColor">
+          <rect x="44" y="4" width="12" height="20" rx="2"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(45 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(90 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(135 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(180 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(225 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(270 50 50)"/>
+          <rect x="44" y="4" width="12" height="20" rx="2" transform="rotate(315 50 50)"/>
+        </g>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="9"/>
+        <circle cx="50" cy="50" r="11" fill="none" stroke="currentColor" stroke-width="7"/>
+      </g>
+    </defs>
+  </svg>
+
   <div class="container">
+    <svg class="gear gear-tl" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
+    <svg class="gear gear-mid" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
+    <svg class="gear gear-br" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
+
     <h1>Дневник расхода пеллет</h1>
 
     <div class="form">
@@ -108,11 +276,19 @@
         <label for="kg">Расход, кг</label>
         <input type="number" id="kg" step="0.1" min="0" placeholder="Например, 12.5">
       </div>
-      <button id="add">Добавить</button>
+      <button id="add" class="add">Добавить</button>
     </div>
 
     <ul id="list"></ul>
     <div class="total" id="total">Итого: 0 кг</div>
+
+    <div class="stats">
+      <div class="stat"><span>Записей</span><span id="stat-count">0</span></div>
+      <div class="stat"><span>Среднее за 7 дней</span><span id="stat-week">0 кг/день</span></div>
+      <div class="stat"><span>Среднее за всё время</span><span id="stat-all">0 кг/день</span></div>
+    </div>
+
+    <button id="share" class="share">Отправить отчёт</button>
   </div>
 
   <script>
@@ -132,12 +308,38 @@
         return;
       }
 
+      if (kg <= 0) {
+        return;
+      }
+
+      if (kg > 150 && !confirm('Правда столько? ' + kg + ' кг за один день?')) {
+        return;
+      }
+
       records.push({ date: date, kg: kg });
       saveRecords();
       render();
 
       dateInput.value = '';
       kgInput.value = '';
+    });
+
+    document.getElementById('share').addEventListener('click', function () {
+      var lines = records.map(function (record) {
+        return formatDate(record.date) + ' — ' + record.kg + ' кг';
+      });
+      var header = 'Дневник пеллет, отчёт на ' + formatDate(todayString());
+      var report = header + '\n'
+        + (lines.length ? lines.join('\n') + '\n' : '')
+        + document.getElementById('total').textContent;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Дневник пеллет', text: report }).catch(function () {});
+      } else {
+        window.location.href = 'mailto:?subject='
+          + encodeURIComponent(header) + '&body='
+          + encodeURIComponent(report);
+      }
     });
 
     function loadRecords() {
@@ -172,15 +374,74 @@
 
       var total = 0;
 
-      records.forEach(function (record) {
+      records.forEach(function (record, index) {
         var li = document.createElement('li');
-        li.textContent = formatDate(record.date) + ' — ' + record.kg + ' кг';
+
+        var span = document.createElement('span');
+        span.className = 'record-text';
+        span.textContent = formatDate(record.date) + ' — ' + record.kg + ' кг';
+        li.appendChild(span);
+
+        var del = document.createElement('button');
+        del.className = 'delete';
+        del.textContent = 'Удалить';
+        del.addEventListener('click', function () {
+          if (confirm('Удалить запись «' + span.textContent + '»?')) {
+            records.splice(index, 1);
+            saveRecords();
+            render();
+          }
+        });
+        li.appendChild(del);
+
         list.appendChild(li);
         total += record.kg;
       });
 
       var shownTotal = Math.round(total * 10) / 10;
       document.getElementById('total').textContent = 'Итого: ' + shownTotal + ' кг';
+
+      renderStats(total);
+    }
+
+    function renderStats(total) {
+      document.getElementById('stat-count').textContent = records.length;
+
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 6);
+      var cutoffString = dateToString(cutoff);
+
+      var weekSum = 0;
+      var uniqueDates = {};
+      records.forEach(function (record) {
+        if (record.date >= cutoffString) {
+          weekSum += record.kg;
+        }
+        uniqueDates[record.date] = true;
+      });
+
+      var daysTotal = Object.keys(uniqueDates).length;
+      var avgWeek = Math.round((weekSum / 7) * 10) / 10;
+      var avgAll = daysTotal ? Math.round((total / daysTotal) * 10) / 10 : 0;
+
+      document.getElementById('stat-week').textContent = avgWeek + ' кг/день';
+      document.getElementById('stat-all').textContent = avgAll + ' кг/день';
+    }
+
+    function todayString() {
+      return dateToString(new Date());
+    }
+
+    function dateToString(d) {
+      var month = d.getMonth() + 1;
+      var day = d.getDate();
+      if (month < 10) {
+        month = '0' + month;
+      }
+      if (day < 10) {
+        day = '0' + day;
+      }
+      return d.getFullYear() + '-' + month + '-' + day;
     }
 
     function formatDate(isoDate) {
@@ -192,7 +453,6 @@
     }
   </script>
 
-  <!-- PWA: регистрация service worker -->
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
