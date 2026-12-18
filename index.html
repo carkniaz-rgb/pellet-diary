@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Дневник расхода пеллет</title>
+  <title>Дневник пеллет</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a1512">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -74,6 +74,13 @@
       letter-spacing: 1px;
     }
 
+    h2 {
+      font-size: 18px;
+      color: #c9a227;
+      margin: 0 0 12px;
+      letter-spacing: 0.5px;
+    }
+
     .form {
       position: relative;
       display: flex;
@@ -87,6 +94,8 @@
 
     .form::before,
     .form::after,
+    .card::before,
+    .card::after,
     .total::before,
     .total::after {
       content: '';
@@ -98,12 +107,16 @@
       opacity: 0.55;
     }
 
-    .form::before {
+    .form::before,
+    .card::before,
+    .total::before {
       top: 8px;
       left: 8px;
     }
 
-    .form::after {
+    .form::after,
+    .card::after,
+    .total::after {
       top: 8px;
       right: 8px;
     }
@@ -169,10 +182,62 @@
       background: rgba(201, 162, 39, 0.2);
     }
 
+    button.small {
+      width: auto;
+      background: transparent;
+      border: 1px solid rgba(201, 162, 39, 0.55);
+      color: #c9a227;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+
+    button.small:active {
+      background: rgba(201, 162, 39, 0.2);
+    }
+
+    .card {
+      position: relative;
+      margin-top: 16px;
+      background: #241d17;
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bags-line {
+      font-size: 17px;
+      color: #f0e6d2;
+    }
+
+    .bags-line b {
+      color: #c9a227;
+    }
+
+    .set-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .set-row input {
+      flex: 1;
+    }
+
+    .set-row button {
+      width: auto;
+    }
+
     ul {
       list-style: none;
       padding: 0;
       margin: 24px 0 0;
+    }
+
+    .card ul {
+      margin-top: 4px;
     }
 
     li {
@@ -186,9 +251,18 @@
       margin-bottom: 8px;
     }
 
+    .card li {
+      background: #1a1512;
+    }
+
     .record-text {
       flex: 1;
       min-width: 0;
+    }
+
+    .interval {
+      color: #d8c9a6;
+      font-size: 14px;
     }
 
     .total {
@@ -204,21 +278,11 @@
       border-radius: 12px;
     }
 
-    .total::before {
-      top: 8px;
-      left: 8px;
-    }
-
-    .total::after {
-      top: 8px;
-      right: 8px;
-    }
-
     .stats {
       margin-top: 12px;
       padding: 6px 16px;
       background: #241d17;
-      border: 1px solid rgba(201, 162, 39, 0.25);
+      border: 1px solid rgba(201, 162, 39, 0.25;
       border-radius: 12px;
     }
 
@@ -265,27 +329,48 @@
     <svg class="gear gear-mid" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
     <svg class="gear gear-br" viewBox="0 0 100 100" aria-hidden="true"><use href="#gear-shape"/></svg>
 
-    <h1>Дневник расхода пеллет</h1>
+    <h1>Дневник пеллет</h1>
 
     <div class="form">
       <div>
-        <label for="date">Дата</label>
+        <label for="date">Дата загрузки</label>
         <input type="date" id="date">
       </div>
       <div>
-        <label for="kg">Расход, кг</label>
-        <input type="number" id="kg" step="0.1" min="0" placeholder="Например, 12.5">
+        <label for="kg">Закинуто в бункер, кг</label>
+        <input type="number" id="kg" step="1" min="0" placeholder="Например, 120">
       </div>
-      <button id="add" class="add">Добавить</button>
+      <button id="add" class="add">Записать загрузку</button>
     </div>
 
     <ul id="list"></ul>
-    <div class="total" id="total">Итого: 0 кг</div>
+    <div class="total" id="total">Итого загружено: 0 кг</div>
 
     <div class="stats">
-      <div class="stat"><span>Записей</span><span id="stat-count">0</span></div>
-      <div class="stat"><span>Среднее за 7 дней</span><span id="stat-week">0 кг/день</span></div>
-      <div class="stat"><span>Среднее за всё время</span><span id="stat-all">0 кг/день</span></div>
+      <div class="stat"><span>Загрузок</span><span id="stat-count">0</span></div>
+      <div class="stat"><span>За 7 дней</span><span id="stat-week">0 кг</span></div>
+      <div class="stat"><span>Средний расход</span><span id="stat-avg">—</span></div>
+      <div class="stat"><span>Уровень бункера</span><span id="stat-level">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Биг-бэги на складе</h2>
+      <div class="bags-line"><b id="bags-count">0</b> шт (~<span id="bags-kg">0</span> кг)</div>
+      <button id="bags-plus" class="add">Приход +1 шт (1300 кг)</button>
+      <div class="set-row">
+        <input type="number" id="bags-set" step="1" min="0" placeholder="Остаток, шт">
+        <button id="bags-set-btn" class="small">Задать</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Уровень бункера, см</h2>
+      <div class="set-row">
+        <input type="date" id="level-date">
+        <input type="number" id="level-cm" step="1" min="0" placeholder="См">
+      </div>
+      <button id="level-add" class="add">Записать уровень</button>
+      <ul id="level-list"></ul>
     </div>
 
     <button id="share" class="share">Отправить отчёт</button>
@@ -293,8 +378,18 @@
 
   <script>
     var STORAGE_KEY = 'pellet-diary-records';
+    var LEVELS_KEY = 'pellet-diary-levels';
+    var BAGS_KEY = 'pellet-diary-bags';
+    var BAG_KG = 1300;
+    var BUNKER_MAX_KG = 550;
 
     var records = loadRecords();
+    var levels = loadLevels();
+    var bags = loadBags();
+
+    document.getElementById('date').value = todayString();
+    document.getElementById('level-date').value = todayString();
+
     render();
 
     document.getElementById('add').addEventListener('click', function () {
@@ -312,7 +407,7 @@
         return;
       }
 
-      if (kg > 150 && !confirm('Правда столько? ' + kg + ' кг за один день?')) {
+      if (kg > BUNKER_MAX_KG && !confirm('Больше ёмкости бункера (~490 кг). Точно ' + kg + ' кг?')) {
         return;
       }
 
@@ -320,18 +415,67 @@
       saveRecords();
       render();
 
-      dateInput.value = '';
       kgInput.value = '';
     });
 
+    document.getElementById('bags-plus').addEventListener('click', function () {
+      bags += 1;
+      saveBags();
+      renderBags();
+    });
+
+    document.getElementById('bags-set-btn').addEventListener('click', function () {
+      var input = document.getElementById('bags-set');
+      var value = parseInt(input.value, 10);
+      if (isNaN(value) || value < 0) {
+        return;
+      }
+      bags = value;
+      saveBags();
+      renderBags();
+      input.value = '';
+    });
+
+    document.getElementById('level-add').addEventListener('click', function () {
+      var dateInput = document.getElementById('level-date');
+      var cmInput = document.getElementById('level-cm');
+
+      var date = dateInput.value;
+      var cm = parseFloat(cmInput.value);
+
+      if (!date || isNaN(cm) || cm < 0) {
+        return;
+      }
+
+      levels.push({ date: date, cm: cm });
+      saveLevels();
+      renderLevels();
+      renderStats();
+
+      cmInput.value = '';
+    });
+
     document.getElementById('share').addEventListener('click', function () {
-      var lines = records.map(function (record) {
-        return formatDate(record.date) + ' — ' + record.kg + ' кг';
+      var sorted = sortedAsc(records);
+      var lines = sorted.map(function (record, i) {
+        var line = formatDate(record.date) + ' — ' + record.kg + ' кг';
+        var interval = intervalInfo(sorted, i);
+        if (interval) {
+          line += ' (' + interval + ')';
+        }
+        return line;
       });
+
       var header = 'Дневник пеллет, отчёт на ' + formatDate(todayString());
       var report = header + '\n'
-        + (lines.length ? lines.join('\n') + '\n' : '')
+        + 'Биг-бэги на складе: ' + bags + ' шт (~' + bags * BAG_KG + ' кг)\n'
+        + (lines.length ? 'Загрузки:\n' + lines.join('\n') + '\n' : '')
         + document.getElementById('total').textContent;
+
+      var lastLevel = lastLevelString();
+      if (lastLevel) {
+        report += '\nУровень бункера: ' + lastLevel;
+      }
 
       if (navigator.share) {
         navigator.share({ title: 'Дневник пеллет', text: report }).catch(function () {});
@@ -343,8 +487,26 @@
     });
 
     function loadRecords() {
+      return loadArray(STORAGE_KEY, function (item) {
+        return item !== null &&
+          typeof item === 'object' &&
+          typeof item.date === 'string' &&
+          typeof item.kg === 'number';
+      });
+    }
+
+    function loadLevels() {
+      return loadArray(LEVELS_KEY, function (item) {
+        return item !== null &&
+          typeof item === 'object' &&
+          typeof item.date === 'string' &&
+          typeof item.cm === 'number';
+      });
+    }
+
+    function loadArray(key, isValid) {
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
+        var raw = localStorage.getItem(key);
         if (raw === null) {
           return [];
         }
@@ -352,15 +514,23 @@
         if (!Array.isArray(parsed)) {
           return [];
         }
-        var valid = parsed.every(function (item) {
-          return item !== null &&
-            typeof item === 'object' &&
-            typeof item.date === 'string' &&
-            typeof item.kg === 'number';
-        });
+        var valid = parsed.every(isValid);
         return valid ? parsed : [];
       } catch (e) {
         return [];
+      }
+    }
+
+    function loadBags() {
+      try {
+        var raw = localStorage.getItem(BAGS_KEY);
+        if (raw === null) {
+          return 0;
+        }
+        var value = parseInt(raw, 10);
+        return isNaN(value) || value < 0 ? 0 : value;
+      } catch (e) {
+        return 0;
       }
     }
 
@@ -368,43 +538,92 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
+    function saveLevels() {
+      localStorage.setItem(LEVELS_KEY, JSON.stringify(levels));
+    }
+
+    function saveBags() {
+      localStorage.setItem(BAGS_KEY, String(bags));
+    }
+
+    function sortedAsc(arr) {
+      return arr.slice().sort(function (a, b) {
+        if (a.date < b.date) {
+          return -1;
+        }
+        if (a.date > b.date) {
+          return 1;
+        }
+        return 0;
+      });
+    }
+
+    function intervalInfo(sorted, i) {
+      if (i === 0) {
+        return '';
+      }
+      var days = Math.round((new Date(sorted[i].date) - new Date(sorted[i - 1].date)) / 86400000);
+      if (days <= 0) {
+        return 'тот же день';
+      }
+      var rate = Math.round((sorted[i - 1].kg / days) * 10) / 10;
+      return 'через ' + days + ' дн · ' + rate + ' кг/дн';
+    }
+
     function render() {
       var list = document.getElementById('list');
       list.innerHTML = '';
 
+      var sorted = sortedAsc(records);
       var total = 0;
+      var i;
+      var rec;
 
-      records.forEach(function (record, index) {
+      for (i = sorted.length - 1; i >= 0; i--) {
+        rec = sorted[i];
+        total += rec.kg;
+
         var li = document.createElement('li');
 
         var span = document.createElement('span');
         span.className = 'record-text';
-        span.textContent = formatDate(record.date) + ' — ' + record.kg + ' кг';
+        span.textContent = formatDate(rec.date) + ' — ' + rec.kg + ' кг ';
+
+        var info = intervalInfo(sorted, i);
+        if (info) {
+          var small = document.createElement('span');
+          small.className = 'interval';
+          small.textContent = info;
+          span.appendChild(small);
+        }
         li.appendChild(span);
 
         var del = document.createElement('button');
         del.className = 'delete';
         del.textContent = 'Удалить';
-        del.addEventListener('click', function () {
-          if (confirm('Удалить запись «' + span.textContent + '»?')) {
-            records.splice(index, 1);
-            saveRecords();
-            render();
-          }
-        });
+        del.addEventListener('click', (function (record, text) {
+          return function () {
+            if (confirm('Удалить запись «' + text + '»?')) {
+              records.splice(records.indexOf(record), 1);
+              saveRecords();
+              render();
+            }
+          };
+        })(rec, formatDate(rec.date) + ' — ' + rec.kg + ' кг'));
         li.appendChild(del);
 
         list.appendChild(li);
-        total += record.kg;
-      });
+      }
 
       var shownTotal = Math.round(total * 10) / 10;
-      document.getElementById('total').textContent = 'Итого: ' + shownTotal + ' кг';
+      document.getElementById('total').textContent = 'Итого загружено: ' + shownTotal + ' кг';
 
-      renderStats(total);
+      renderStats();
+      renderBags();
+      renderLevels();
     }
 
-    function renderStats(total) {
+    function renderStats() {
       document.getElementById('stat-count').textContent = records.length;
 
       var cutoff = new Date();
@@ -412,20 +631,73 @@
       var cutoffString = dateToString(cutoff);
 
       var weekSum = 0;
-      var uniqueDates = {};
       records.forEach(function (record) {
         if (record.date >= cutoffString) {
           weekSum += record.kg;
         }
-        uniqueDates[record.date] = true;
       });
+      document.getElementById('stat-week').textContent = Math.round(weekSum * 10) / 10 + ' кг';
 
-      var daysTotal = Object.keys(uniqueDates).length;
-      var avgWeek = Math.round((weekSum / 7) * 10) / 10;
-      var avgAll = daysTotal ? Math.round((total / daysTotal) * 10) / 10 : 0;
+      var avgEl = document.getElementById('stat-avg');
+      if (!records.length) {
+        avgEl.textContent = '—';
+      } else {
+        var sorted = sortedAsc(records);
+        var spanDays = Math.round((new Date(sorted[sorted.length - 1].date) - new Date(sorted[0].date)) / 86400000);
+        var days = Math.max(1, spanDays);
+        var total = sorted.reduce(function (sum, r) { return sum + r.kg; }, 0);
+        avgEl.textContent = Math.round((total / days) * 10) / 10 + ' кг/дн';
+      }
 
-      document.getElementById('stat-week').textContent = avgWeek + ' кг/день';
-      document.getElementById('stat-all').textContent = avgAll + ' кг/день';
+      var levelString = lastLevelString();
+      document.getElementById('stat-level').textContent = levelString || '—';
+    }
+
+    function lastLevelString() {
+      if (!levels.length) {
+        return '';
+      }
+      var sorted = sortedAsc(levels);
+      var last = sorted[sorted.length - 1];
+      return last.cm + ' см (' + formatDate(last.date) + ')';
+    }
+
+    function renderBags() {
+      document.getElementById('bags-count').textContent = bags;
+      document.getElementById('bags-kg').textContent = bags * BAG_KG;
+    }
+
+    function renderLevels() {
+      var list = document.getElementById('level-list');
+      list.innerHTML = '';
+
+      var sorted = sortedAsc(levels);
+      for (var i = sorted.length - 1; i >= 0; i--) {
+        var rec = sorted[i];
+
+        var li = document.createElement('li');
+        var span = document.createElement('span');
+        span.className = 'record-text';
+        span.textContent = formatDate(rec.date) + ' — ' + rec.cm + ' см';
+        li.appendChild(span);
+
+        var del = document.createElement('button');
+        del.className = 'delete';
+        del.textContent = 'Удалить';
+        del.addEventListener('click', (function (record, text) {
+          return function () {
+            if (confirm('Удалить замер «' + text + '»?')) {
+              levels.splice(levels.indexOf(record), 1);
+              saveLevels();
+              renderLevels();
+              renderStats();
+            }
+          };
+        })(rec, formatDate(rec.date) + ' — ' + rec.cm + ' см'));
+        li.appendChild(del);
+
+        list.appendChild(li);
+      }
     }
 
     function todayString() {
