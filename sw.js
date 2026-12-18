@@ -1,4 +1,4 @@
-var CACHE_VERSION = 'pellet-diary-v2';
+var CACHE_VERSION = 'pellet-diary-v3';
 
 var FILES = [
   'index.html',
